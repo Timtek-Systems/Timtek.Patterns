@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using JetBrains.Annotations;
+using Microsoft.EntityFrameworkCore;
 using TA.Utils.Core;
 using Timtek.Patterns.DataAccess.Query;
 

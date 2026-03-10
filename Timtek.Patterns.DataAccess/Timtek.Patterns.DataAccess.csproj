@@ -40,12 +40,8 @@
 
 	<!-- Common package references -->
 	<ItemGroup>
-		<PackageReference Include="GitVersion.MsBuild" Version="5.12.0">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
 		<PackageReference Include="TA.Utils.Core" Version="3.0.0" />
-		<PackageReference Include="Timtek.GitFlowVersion" Version="1.0.4-alpha.0">
+		<PackageReference Include="Timtek.GitFlowVersion" Version="1.0.5-beta.1">
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>

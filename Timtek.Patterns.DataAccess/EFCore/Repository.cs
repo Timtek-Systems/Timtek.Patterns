@@ -27,7 +27,10 @@ public sealed class Repository<TEntity, TKey> : IRepository<TEntity, TKey>
     ///     The database context that will be used to persist and retrieve entities from
     ///     permanent storage.
     /// </param>
-    public Repository(DbContext context) => this.context = context;
+    public Repository(DbContext context)
+    {
+        this.context = context;
+    }
 
     #region Implementation of IRepository<TEntity>
 
@@ -49,7 +52,26 @@ public sealed class Repository<TEntity, TKey> : IRepository<TEntity, TKey>
 
     /// <summary>Gets an enumerable collection of all entities in the entity set.</summary>
     /// <returns><see cref="System.Collections.Generic.IEnumerable{T}" />.</returns>
-    public IEnumerable<TEntity> GetAll() => context.Set<TEntity>().ToList();
+    public IEnumerable<TEntity> GetAll()
+    {
+        return context.Set<TEntity>().ToList();
+    }
+
+    /// <summary>
+    ///     Counts the number of entities that satisfy the specified query specification. Since no entities are actually
+    ///     retrieved, this is more efficient than <see cref="AllSatisfying{TOut}" /> where it is only needed to determine the
+    ///     number of entities that satisfy the
+    /// </summary>
+    /// <param name="specification">The query specification used to filter entities to be counted. Cannot be null.</param>
+    /// <returns>The number of entities that match the specified query specification.</returns>
+    /// <remarks>
+    ///     Tries to be as lazy as possible in loading, although the query should execute completely on the server.
+    /// </remarks>
+    public int Count(IQuerySpecification<TEntity> specification)
+    {
+        var query = QueryWithLazyLoading(specification);
+        return query.Count();
+    }
 
     /// <summary>
     ///     Gets all entities that satisfy the supplied specification. If a
@@ -88,6 +110,23 @@ public sealed class Repository<TEntity, TKey> : IRepository<TEntity, TKey>
     }
 
     /// <summary>
+    ///     Gets a query that includes entities matching the specification, but does not include any eager
+    ///     loading of related entities. This is used when the caller intends to apply their own fetch strategy
+    ///     to the query, or when no related entities need to be loaded.
+    /// </summary>
+    /// <typeparam name="TOut"></typeparam>
+    /// <param name="specification"></param>
+    /// <returns>A query that does not include any eager loading of related entities.</returns>
+    /// <remarks>Automatic eager loading specified in the entity data model may still apply.</remarks>
+    private IQueryable<TOut> QueryWithLazyLoading<TOut>(IQuerySpecification<TEntity, TOut> specification)
+        where TOut : class
+    {
+        var query = specification.GetQuery(context.Set<TEntity>());
+        var lazyQuery = query.IgnoreAutoIncludes(); // Try really hard to be as lazy as possible.
+        return lazyQuery;
+    }
+
+    /// <summary>
     ///     Gets zero or one items that matches a specification. Throws an exception if there is more than
     ///     one match.
     /// </summary>
@@ -99,9 +138,9 @@ public sealed class Repository<TEntity, TKey> : IRepository<TEntity, TKey>
     /// </exception>
     public Maybe<TOut> GetMaybe<TOut>(IQuerySpecification<TEntity, TOut> specification) where TOut : class
     {
-        var query   = QueryWithFetchStrategy(specification);
+        var query = QueryWithFetchStrategy(specification);
         var results = query.ToList();
-        var count   = results.Count;
+        var count = results.Count;
         if (count > 1)
             throw new InvalidOperationException("More than one result was returned; check your specification!");
         return count == 0 ? Maybe<TOut>.Empty : Maybe<TOut>.From(results.SingleOrDefault()!);
@@ -109,7 +148,10 @@ public sealed class Repository<TEntity, TKey> : IRepository<TEntity, TKey>
 
     /// <summary>Adds one entity to the entity set and ensures that it has a unique identifier.</summary>
     /// <param name="entity">The entity to add.</param>
-    public void Add(TEntity entity) => context.Set<TEntity>().Add(entity);
+    public void Add(TEntity entity)
+    {
+        context.Set<TEntity>().Add(entity);
+    }
 
     /// <summary>Adds entities to the entity set and ensures that they each have a unique identifier.</summary>
     /// <param name="entities">The entities.</param>
@@ -121,11 +163,17 @@ public sealed class Repository<TEntity, TKey> : IRepository<TEntity, TKey>
 
     /// <summary>Removes one entity from the entity set.</summary>
     /// <param name="entity">The entity to remove.</param>
-    public void Remove(TEntity entity) => context.Set<TEntity>().Remove(entity);
+    public void Remove(TEntity entity)
+    {
+        context.Set<TEntity>().Remove(entity);
+    }
 
     /// <summary>Removes entities from the entity set.</summary>
     /// <param name="entities">The entities.</param>
-    public void Remove(IEnumerable<TEntity> entities) => context.Set<TEntity>().RemoveRange(entities);
+    public void Remove(IEnumerable<TEntity> entities)
+    {
+        context.Set<TEntity>().RemoveRange(entities);
+    }
 
     #endregion
 }

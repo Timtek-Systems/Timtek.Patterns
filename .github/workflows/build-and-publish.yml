@@ -1,0 +1,60 @@
+name: Build and publish to NuGet
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write # lets NuGet/login request a GitHub OIDC token
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Timtek.GitFlowVersion needs full history to compute the version
+
+      - name: Setup .NET SDKs
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+            11.0.x
+          dotnet-quality: preview
+
+      - name: Build (generates the package on build)
+        run: dotnet build Timtek.Patterns.sln --configuration Release
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: |
+            **/bin/Release/*.nupkg
+            **/bin/Release/*.snupkg
+
+      - name: NuGet login (OIDC to short-lived API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: Timtek
+
+      - name: Push package and symbols to NuGet
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          $packages = Get-ChildItem -Recurse -Path . -Include *.nupkg, *.snupkg |
+            Where-Object { $_.FullName -match '[\\/]bin[\\/]Release[\\/]' }
+          if (-not $packages) { throw 'No packages were produced.' }
+          foreach ($package in $packages) {
+            dotnet nuget push $package.FullName --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
+            if ($LASTEXITCODE -ne 0) { throw "Push failed for $($package.Name)" }
+          }

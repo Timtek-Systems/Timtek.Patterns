@@ -21,6 +21,15 @@ public interface IRepository<TEntity, TKey> where TEntity : class, IDomainEntity
     /// <returns><see cref="System.Collections.Generic.IEnumerable{T}" />.</returns>
     IEnumerable<TEntity> GetAll();
 
+    /// <summary>
+    ///     Get a count of entities satisfying the query specification. This is more efficient than
+    ///     <see cref="AllSatisfying{TOut}" /> where it is only needed to determine the number of entities that satisfy the
+    ///     query, and not to retrieve their values.
+    /// </summary>
+    /// <param name="query">The query specification to filter entities.</param>
+    /// <returns>The count of entities that satisfy the query specification.</returns>
+    int Count(IQuerySpecification<TEntity> query);
+
     /// <summary>Adds one entity to the entity set.</summary>
     /// <param name="entity">The entity to add.</param>
     void Add(TEntity entity);

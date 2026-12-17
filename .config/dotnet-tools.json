@@ -1,20 +1,5 @@
 {
   "version": 1,
   "isRoot": true,
-  "tools": {
-    "gitversion.tool": {
-      "version": "5.12.0",
-      "commands": [
-        "dotnet-gitversion"
-      ],
-      "rollForward": false
-    },
-    "timtek.gitflowversion.tool": {
-      "version": "1.0.4",
-      "commands": [
-        "gitflowversion"
-      ],
-      "rollForward": false
-    }
-  }
+  "tools": {}
 }

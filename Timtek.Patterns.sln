@@ -10,8 +10,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Shared", "Solution
 		.gitattributes = .gitattributes
 		.gitignore = .gitignore
 		dotnet-tools.json = dotnet-tools.json
-		GitVersion.yml = GitVersion.yml
 		ReadMe.md = ReadMe.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Art", "Art", "{51072046-5851-F557-4B23-CDEF2B35707E}"
+	ProjectSection(SolutionItems) = preProject
+		art\DataAccess-NuGet.pdn = art\DataAccess-NuGet.pdn
+		art\DataAccess-NuGet.png = art\DataAccess-NuGet.png
+		art\DataAccess-T-NuGet.png = art\DataAccess-T-NuGet.png
 	EndProjectSection
 EndProject
 Global
